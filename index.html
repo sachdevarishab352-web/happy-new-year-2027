@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;1,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --gold:#ffd166; --muted:#cbd5e1; --sender-font:"Playfair Display",serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px 14px 48px; overflow-x:hidden; font-family:"Space Grotesk",system-ui,sans-serif; color:#f8fafc; background:radial-gradient(circle at 50% 20%,#1b3b6f 0%,#0f2342 50%,#050d1c 100%); }
+    #sky { position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+    .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; background:radial-gradient(circle at center,rgba(16,36,70,.55),rgba(5,13,28,.88)); backdrop-filter:blur(6px); transition:.6s ease; }
+    .overlay.hidden { opacity:0; transform:scale(1.08); visibility:hidden; pointer-events:none; }
+    .badge { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); border:1px solid rgba(255,209,102,.38); background:rgba(255,209,102,.12); border-radius:999px; padding:7px 16px; margin-bottom:18px; }
+    .overlay h1 { max-width:700px; font-size:clamp(38px,8vw,64px); line-height:1.05; background:linear-gradient(90deg,#fff,var(--gold),#ff9f68); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .overlay p { color:var(--muted); margin:14px 0 30px; }
+    .tap { border:0; border-radius:999px; padding:18px 42px; font:700 19px "Space Grotesk",sans-serif; color:#0b1320; background:linear-gradient(135deg,#ffe066,#ff9f1c); cursor:pointer; box-shadow:0 16px 40px rgba(255,159,28,.45); animation:pulse 1.7s infinite; }
+    @keyframes pulse { 70% { box-shadow:0 0 0 22px rgba(255,209,102,0),0 16px 40px rgba(255,159,28,.45); } }
+    .wrap { position:relative; z-index:10; width:100%; max-width:520px; opacity:0; transform:translateY(32px) scale(.94); pointer-events:none; transition:.8s cubic-bezier(.22,1,.36,1); }
+    .wrap.revealed { opacity:1; transform:none; pointer-events:auto; }
+    .card { background:rgba(10,22,43,.84); backdrop-filter:blur(16px); border:1px solid rgba(255,209,102,.25); border-radius:28px; padding:28px 22px; box-shadow:0 24px 80px rgba(0,0,0,.55); }
+    .card h1 { font-size:clamp(28px,6vw,38px); line-height:1.12; margin:12px 0 10px; background:linear-gradient(90deg,#fff,var(--gold),#ff9f68); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .subtitle { color:var(--muted); font-size:13.5px; margin-bottom:16px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+    .tab,.font-btn { border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:var(--muted); padding:7px 12px; border-radius:999px; font-size:12.5px; cursor:pointer; }
+    .tab.active { background:linear-gradient(135deg,var(--gold),#ff9f68); color:#0b1320; font-weight:700; border-color:transparent; }
+    .wish { background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)); border:1px solid rgba(255,209,102,.28); border-radius:20px; padding:20px; margin-bottom:18px; }
+    .wish p { line-height:1.68; margin-bottom:14px; }
+    .sender { color:var(--muted); font-size:13px; }
+    .sender span { display:block; margin-top:4px; font-family:var(--sender-font); font-size:28px; color:var(--gold); }
+    .actions { display:grid; gap:10px; }
+    button { font-family:inherit; }
+    .primary,.gold,.secondary { width:100%; border:0; border-radius:15px; padding:14px 16px; color:#fff; font-weight:700; cursor:pointer; }
+    .primary { background:linear-gradient(135deg,#25d366,#128c7e); }
+    .gold { background:linear-gradient(135deg,var(--gold),#ff9f68); color:#0b1320; }
+    .secondary { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); }
+    .studio { display:none; margin-top:16px; padding-top:18px; border-top:1px dashed rgba(255,255,255,.22); }
+    .studio.open { display:block; }
+    .studio-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .studio-head h2 { color:var(--gold); font-size:16px; }
+    .close { border:1px solid rgba(255,255,255,.16); background:transparent; color:var(--muted); border-radius:999px; padding:4px 10px; cursor:pointer; }
+    .controls { display:grid; gap:12px; }
+    label { display:block; color:var(--muted); font-size:12.5px; margin-bottom:6px; }
+    input,textarea { width:100%; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.16); background:rgba(5,12,24,.72); color:#fff; font:14.5px "Space Grotesk",sans-serif; outline:none; }
+    textarea { min-height:86px; resize:vertical; }
+    .fonts { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .font-btn.active { border-color:var(--gold); background:rgba(255,209,102,.16); color:var(--gold); }
+    .bonus { display:flex; align-items:center; justify-content:space-between; margin-top:14px; border-radius:15px; padding:13px 16px; text-decoration:none; color:#0b1320; font-weight:700; background:linear-gradient(135deg,var(--gold),#ffb703); }
+    .toast { min-height:18px; margin-top:10px; text-align:center; color:#4ecdc4; font-size:13px; }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="overlay" id="overlay">
+    <div class="badge">✨ Special 2027 Surprise</div>
+    <h1>Happy New Year<br>2027</h1>
+    <p>Aapke liye ek khaas snow &amp; patangon wala surprise hai...</p>
+    <button class="tap" id="tap">Tap Now 🎆</button>
+  </div>
+  <main class="wrap" id="main">
+    <section class="card">
+      <div class="badge">❄️ Snow &amp; Patang Edition • 2027</div>
+      <h1>Happy New Year 2027</h1>
+      <p class="subtitle">Warm wishes for health, momentum, and connection.</p>
+      <div class="wish">
+        <p id="wish"></p>
+        <div class="sender">With warm wishes from <span id="sender">Aarav</span></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="wa">Send on WhatsApp</button>
+        <button class="gold" id="open">Create Yours (Edit Name &amp; Wish)</button>
+      </div>
+      <div class="studio" id="studio">
+        <div class="studio-head"><h2>Customize Your 2027 Card</h2><button class="close" id="close">Done</button></div>
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-rel="family">Family</button>
+          <button class="tab" data-rel="partner">Partner</button>
+          <button class="tab" data-rel="friend">Best Friend</button>
+          <button class="tab" data-rel="colleague">Colleague</button>
+        </div>
+        <div class="controls">
+          <div><label for="name">Your Name</label><input id="name" maxlength="32" value="Aarav"></div>
+          <div><label for="customWish">Your New Year Wish</label><textarea id="customWish" maxlength="240"></textarea></div>
+          <div><label>Stylish Name Font</label><div class="fonts">
+            <button class="font-btn active" data-font='"Playfair Display",serif'>Playfair</button>
+            <button class="font-btn" data-font='"Pacifico",cursive'>Pacifico</button>
+            <button class="font-btn" data-font='"Cinzel",serif'>Cinzel</button>
+            <button class="font-btn" data-font='"Space Grotesk",sans-serif'>Modern</button>
+          </div></div>
+          <button class="primary" id="customWa">Share My Custom Card on WhatsApp</button>
+          <button class="secondary" id="copy">Copy My Shareable Link</button>
+        </div>
+      </div>
+      <a class="bonus" href="https://uplcm.com/4/12565606" target="_blank" rel="noopener noreferrer"><span>🪁 Bonus 2027 Surprise &amp; Wallpaper</span><span>Open →</span></a>
+      <div class="toast" id="toast"></div>
+    </section>
+  </main>
+  <script>
+    const WISHES = {
+      family:"May 2027 bring steady health, unhurried mornings around the table, and deeper closeness across every generation of our home.",
+      partner:"Heading into 2027, I wish us strong bodies, calm minds, bold momentum for our dreams, and every day feeling a little more like us.",
+      friend:"Here's to 2027 keeping your energy high, your health solid, and our connection effortless—no matter how busy life gets.",
+      colleague:"Wishing you a healthy, focused 2027 with real momentum on the work that matters and strong partnerships along the way."
+    };
+    const params=new URLSearchParams(location.search);
+    let rel=WISHES[params.get("rel")]?params.get("rel"):"family";
+    let wish=(params.get("wish")||WISHES[rel]).slice(0,240);
+    let edited=!!params.get("wish");
+    let font={"pacifico":'"Pacifico",cursive',"cinzel":'"Cinzel",serif',"modern":'"Space Grotesk",sans-serif'}[params.get("font")]||'"Playfair Display",serif';
+    const name=document.getElementById("name");
+    name.value=(params.get("from")||"Aarav").slice(0,32);
+    document.getElementById("customWish").value=wish;
+    function render(){
+      document.getElementById("wish").textContent=wish;
+      document.getElementById("sender").textContent=(name.value||"Aarav").trim().slice(0,32)||"Aarav";
+      document.documentElement.style.setProperty("--sender-font",font);
+      document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.rel===rel));
+      document.querySelectorAll(".font-btn").forEach(b=>b.classList.toggle("active",b.dataset.font===font));
+    }
+    function shareUrl(){
+      const u=new URL(location.origin+location.pathname);
+      u.searchParams.set("rel",rel); u.searchParams.set("from",(name.value||"Aarav").trim());
+      if(wish!==WISHES[rel]) u.searchParams.set("wish",wish);
+      return u.toString();
+    }
+    document.getElementById("tabs").onclick=e=>{const b=e.target.closest(".tab"); if(!b)return; rel=b.dataset.rel;if(!edited){wish=WISHES[rel];document.getElementById("customWish").value=wish;}render();};
+    document.querySelectorAll(".font-btn").forEach(b=>b.onclick=()=>{font=b.dataset.font;render();});
+    name.oninput=render;
+    document.getElementById("customWish").oninput=e=>{edited=true;wish=e.target.value.trim().slice(0,240)||WISHES[rel];render();};
+    document.getElementById("open").onclick=()=>document.getElementById("studio").classList.add("open");
+    document.getElementById("close").onclick=()=>document.getElementById("studio").classList.remove("open");
+    function whatsapp(){const u=shareUrl(),n=name.value||"Aarav";window.open("https://wa.me/?text="+encodeURIComponent("Happy New Year 2027! 🎆\n"+wish+"\n— "+n+"\n\nTap to open & create yours: "+u),"_blank","noopener,noreferrer");}
+    document.getElementById("wa").onclick=whatsapp;
+    document.getElementById("customWa").onclick=whatsapp;
+    document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());document.getElementById("toast").textContent="Custom card link copied!";}catch{document.getElementById("toast").textContent=shareUrl();}};
+    const canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
+    let w,h,particles=[];
+    function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight}addEventListener("resize",resize);resize();
+    const snow=Array.from({length:70},()=>({x:Math.random()*w,y:Math.random()*h,r:1.2+Math.random()*2.8,v:0.7+Math.random()*1.4}));
+    const kites=Array.from({length:7},(_,i)=>({x:w/8*(i+1),y:70+Math.random()*h*.55,s:16+Math.random()*12,c:["#ff6b6b","#ffd166","#4ecdc4","#ff9f68","#c77dff"][i%5],p:Math.random()*6}));
+    function fire(cx,cy,count=70){const cs=["#ffd166","#ff6b6b","#4ecdc4","#ff9f1c","#fff","#c77dff"];for(let i=0;i<count;i++){const a=Math.PI*2*i/count,v=2.2+Math.random()*5.8;particles.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,d:.018,c:cs[i%cs.length],s:2+Math.random()*2.5})}}
+    function loop(){ctx.clearRect(0,0,w,h);for(const k of kites){k.p+=.015;const sx=Math.sin(k.p)*30,sy=Math.cos(k.p*.7)*12,x=k.x+sx,y=k.y+sy,s=k.s;ctx.beginPath();ctx.moveTo(x,y+s);ctx.quadraticCurveTo(x+sx*.5,y+s*2.6,x+18,y+s*4.2);ctx.strokeStyle="rgba(255,255,255,.38)";ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.78,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s*.78,y);ctx.closePath();ctx.globalAlpha=.85;ctx.fillStyle=k.c;ctx.fill();ctx.globalAlpha=1;}
+      ctx.fillStyle="rgba(255,255,255,.85)";for(const f of snow){f.y+=f.v;if(f.y>h){f.y=-6;f.x=Math.random()*w}ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}
+      for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.life-=p.d;if(p.life<=0){particles.splice(i,1);continue}ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;requestAnimationFrame(loop)}
+    document.getElementById("tap").onclick=()=>{document.getElementById("overlay").classList.add("hidden");fire(w*.5,h*.35,90);setTimeout(()=>fire(w*.25,h*.28,70),260);setTimeout(()=>fire(w*.75,h*.30,70),500);setTimeout(()=>fire(w*.45,h*.22,80),820);setTimeout(()=>document.getElementById("main").classList.add("revealed"),950);setInterval(()=>fire(w*(.15+Math.random()*.7),h*(.15+Math.random()*.35),45),2800)};
+    render();loop();
+  </script>
+</body>
+</html>
